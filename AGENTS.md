@@ -15,3 +15,13 @@ Use the supplied Figma file and the selected Figma node as the source of truth f
 - Prefer native HTML behaviour and accessibility semantics. For the accordion, use `details` and `summary`.
 - Keep the implementation easy for designers with no coding experience to follow during a live session.
 - Do not add unrelated files, features, tooling, or abstractions.
+
+## My additions (3rd December 2026)
+
+These rules sit beside the ones above. They do not replace them.
+
+- The home page, `index.html`, uses the Estabeed tokens and components in `src/estabeed`. The accordion preview and `token-check.html` keep the Figma file's own tokens in `src/tokens`. Do not mix the two token sets in one page.
+- `src/estabeed` holds copies from the Estabeed design system. Change the values in that repository, then copy the files again. Do not edit them here.
+- Still no JavaScript, framework, build tool or third-party dependency. Use native elements, such as `details` for the cards.
+- Vercel settings live in `vercel.json`. Keep the file small and explain each change in the pull request.
+- Say plainly what is built and what is planned. Do not show a component as finished until it exists in `src/components` with a Figma link.

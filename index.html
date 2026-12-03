@@ -1,82 +1,191 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <title>Design token check</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500&display=swap">
-    <link rel="stylesheet" href="src/tokens/tokens.css">
-    <style>
-      * {
-        box-sizing: border-box;
-      }
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Designer to builder: from a Figma component to working code</title>
+<meta name="description" content="A product designer's learning space. I take components from Figma, build them in plain HTML and CSS with a coding agent, and check every decision against the source.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Designer to builder">
+<meta property="og:description" content="From a Figma component to working code: a product designer's learning space.">
+<meta property="og:image" content="https://designer-to-builder-psi.vercel.app/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/estabeed-mark-dark-tile.svg" type="image/svg+xml">
+<link rel="stylesheet" href="src/estabeed/estabeed-tokens.css">
+<link rel="stylesheet" href="src/estabeed/estabeed-components.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg-primary); color: var(--text-body); font-family: var(--font-body); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  a { color: var(--text-primary); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+  .skip { position: absolute; left: 16px; top: -48px; padding: 8px 12px; background: var(--bg-emphasis); color: var(--text-inverse); border-radius: var(--radius-sm); z-index: 20; }
+  .skip:focus { top: 8px; }
 
-      body {
-        margin: 0;
-        font-family: var(--typography-body-font-family);
-      }
+  .bar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg-primary) 96%, transparent); border-bottom: 1px solid var(--border-subtle); }
+  .barin { max-width: 1040px; margin: 0 auto; padding: 0 16px; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: inline-flex; align-items: center; gap: 12px; font: 500 16px var(--font-display); color: var(--text-primary); text-decoration: none; }
+  .brand img { width: 28px; height: 28px; border-radius: 6px; display: block; }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav a { font: 500 13px var(--font-ui); text-decoration: none; padding: 6px 12px; min-height: 32px; display: inline-flex; align-items: center; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--border-default); color: var(--text-primary); }
+  .nav a:hover { background: var(--bg-hover); }
 
-      main {
-        max-width: 720px;
-        margin: 48px auto;
-        padding: 0 16px;
-      }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 48px 16px 88px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .eyebrow { margin: 0 0 10px; font: 500 12px/16px var(--font-display); color: var(--text-body); }
+  h1 { margin: 0; font: 500 clamp(32px, 4.8vw, 52px)/1.04 var(--font-display); color: var(--text-primary); text-wrap: balance; }
+  .lede { max-width: 62ch; margin: 16px 0 0; font-size: 17px; line-height: 1.55; }
+  .status { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 5px 12px; border-radius: 999px; background: var(--bg-secondary); box-shadow: 0 0 0 1px var(--border-subtle); font: 12.5px var(--font-ui); color: var(--text-primary); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--accent-green); }
+  .dot.teal { background: var(--accent-teal); }
+  .dot.grey { background: var(--border-strong); }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 
-      .themes {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 16px;
-        margin-top: 24px;
-      }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .eb-tile, .eb-card { --eb-card-radius: 20px; }
 
-      section {
-        padding: 24px;
-        background: var(--background-page);
-        color: var(--foreground-default-primary);
-        border: var(--border-width) solid var(--border-base);
-        border-radius: var(--radius-base);
-      }
+  .cd { background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: 20px; min-width: 0; }
+  .cd > summary { display: grid; grid-template-columns: minmax(0, 1fr) 36px; align-items: center; gap: 16px; padding: 22px 24px 22px 28px; cursor: pointer; list-style: none; border-radius: 20px; }
+  .cd > summary::-webkit-details-marker { display: none; }
+  .cd > summary:hover { background: var(--bg-hover); }
+  .cd > summary b { display: block; font: 500 22px/1.2 var(--font-display); color: var(--text-primary); }
+  .cd > summary small { display: block; margin-top: 2px; font-size: 13px; color: var(--text-body); }
+  .cd > summary::after { content: ""; justify-self: end; width: 36px; height: 36px; border-radius: 50%; background: var(--bg-hover) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808090' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 18px no-repeat; transition: rotate 200ms; }
+  .cd[open] > summary::after { rotate: 180deg; }
+  .cdb { padding: 2px 28px 28px; display: grid; gap: 20px; min-width: 0; }
 
-      .sample {
-        margin-top: 16px;
-        padding: var(--padding-loose);
-        background: var(--component-accordion-background-active);
-        color: var(--component-accordion-foreground-active);
-        border: var(--border-width) solid
-          var(--component-accordion-border-active);
-        border-radius: var(--radius-base);
-      }
+  .gallery { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .shot { margin: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--border-subtle); background: #fff; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot figcaption { padding: 10px 14px; font-size: 13px; background: var(--bg-primary); border-top: 1px solid var(--border-subtle); color: var(--text-body); }
+  .rows { list-style: none; margin: 0; padding: 0; display: grid; }
+  .rows li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border-subtle); font-size: 14px; }
+  .rows li:first-child { border-top: 0; padding-top: 0; }
+  .rows b { font: 500 16px var(--font-display); color: var(--text-primary); }
+  .state { display: inline-flex; align-items: center; gap: 8px; font: 500 12.5px var(--font-ui); color: var(--text-primary); }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; }
+  .links a, .linklist a { display: inline-block; padding-block: 3px; }
 
-      h1,
-      h2,
-      p {
-        margin: 0;
-      }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: s; }
+  .steps li { counter-increment: s; position: relative; padding: 16px 0 16px 52px; border-top: 1px solid var(--border-subtle); max-width: 76ch; }
+  .steps li:first-child { border-top: 0; padding-top: 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 16px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-hover); color: var(--text-primary); font: 500 14px var(--font-display); }
+  .steps li:first-child::before { top: 0; }
+  .steps b { display: block; font: 500 17px/22px var(--font-display); color: var(--text-primary); margin-bottom: 2px; }
 
-      @media (max-width: 560px) {
-        .themes {
-          grid-template-columns: 1fr;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <h1>Design tokens are working</h1>
-      <p><a href="src/components/accordion/accordion.html">View the accordion component preview</a></p>
-      <div class="themes">
-        <section data-theme="light">
-          <h2>Light</h2>
-          <p class="sample">Active accordion tokens</p>
-        </section>
-        <section data-theme="dark">
-          <h2>Dark</h2>
-          <p class="sample">Active accordion tokens</p>
-        </section>
+  .linklist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+  .linklist li { padding: 12px 0; border-top: 1px solid var(--border-subtle); font-size: 14px; }
+  .linklist li:nth-child(-n+2) { border-top: 0; padding-top: 0; }
+  .linklist a { font: 500 15px var(--font-display); }
+  .linklist span { display: block; color: var(--text-body); }
+
+  .bl { list-style: none; margin: 0; padding: 0; display: grid; max-width: 76ch; }
+  .bl li { position: relative; padding: 11px 0 11px 20px; border-top: 1px solid var(--border-subtle); font-size: 13.5px; }
+  .bl li:first-child { padding-top: 0; border-top: 0; }
+  .bl li::before { content: ""; position: absolute; left: 2px; top: 19px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-blue); }
+  .bl li:first-child::before { top: 8px; }
+  code { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  @media (max-width: 860px) {
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .gallery { grid-template-columns: minmax(0, 1fr); }
+    .linklist { grid-template-columns: minmax(0, 1fr); }
+    .linklist li:nth-child(2) { border-top: 1px solid var(--border-subtle); padding-top: 12px; }
+  }
+  @media (max-width: 760px) {
+    .wrap { padding-block: 28px 64px; gap: 28px; }
+    .bar { position: static; }
+    .barin { flex-direction: column; align-items: flex-start; gap: 10px; padding-block: 12px; min-height: 0; }
+    .nav { gap: 6px; }
+    .nav a { padding: 6px 11px; }
+    .cd > summary { padding: 16px 14px 16px 18px; }
+    .cd > summary b { font-size: 19px; }
+    .cdb { padding: 2px 16px 18px; }
+    .lede { font-size: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar"><div class="barin">
+  <a class="brand" href="#top"><img src="assets/estabeed-mark-dark-tile.svg" alt="" width="28" height="28">Designer to builder</a>
+  <nav class="nav" aria-label="Sections"><a href="#components">Components</a><a href="#method">Method</a><a href="#links">Links</a><a href="#credits">Credits</a></nav>
+</div></header>
+
+<main class="wrap" id="main">
+  <div id="top">
+    <p class="eyebrow">A learning space, in public</p>
+    <h1>From a Figma component to working code</h1>
+    <p class="lede">I am a product designer learning to build. I take a component from Figma, build it in plain HTML and CSS with a coding agent, and check every decision against the source. Nothing here is hidden behind a framework.</p>
+    <p class="status"><span class="dot"></span>Live on Vercel. One component built, four planned.</p>
+    <div class="cta">
+      <a class="eb-btn eb-btn--primary" href="#components">See the accordion</a>
+      <a class="eb-btn eb-btn--secondary" href="https://github.com/Estabeed/designer-to-builder">Read the code</a>
+    </div>
+  </div>
+
+  <section class="tiles" aria-label="Progress so far">
+    <div class="eb-tile eb-tone-teal"><span class="eb-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span><span class="eb-tile__label">Components built</span><span class="eb-tile__value">1</span><span class="eb-tile__note">The accordion, from the Figma file</span></div>
+    <div class="eb-tile eb-tone-blue"><span class="eb-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></svg></span><span class="eb-tile__label">Pull requests merged</span><span class="eb-tile__value">3</span><span class="eb-tile__note">Since 3 November 2026</span></div>
+    <div class="eb-tile eb-tone-violet"><span class="eb-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></span><span class="eb-tile__label">Series sessions</span><span class="eb-tile__value">3</span><span class="eb-tile__note">Foundations, build, publish</span></div>
+    <div class="eb-tile eb-tone-amber"><span class="eb-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></span><span class="eb-tile__label">Token sets</span><span class="eb-tile__value">2</span><span class="eb-tile__note">The Figma file's and Estabeed's</span></div>
+  </section>
+
+  <details class="cd" id="components" open>
+    <summary><span><b>Components</b><small>One built from the Figma file, four planned from the Estabeed system</small></span></summary>
+    <div class="cdb">
+      <div class="gallery">
+        <figure class="shot">
+          <img src="assets/accordion-preview.png" width="1100" height="444" alt="The accordion component in a light panel and a dark panel. The first item, Shipping Information, is open and shows a paragraph about delivery times. Return Policy, Payment Methods, and Customer Support are closed.">
+          <figcaption>The accordion, light and dark, as built from the Figma file.</figcaption>
+        </figure>
+        <div>
+          <ul class="rows">
+            <li><b>Accordion</b><span class="state"><span class="dot teal"></span>Built</span></li>
+            <li><b>Button</b><span class="state"><span class="dot grey"></span>Planned</span></li>
+            <li><b>Input</b><span class="state"><span class="dot grey"></span>Planned</span></li>
+            <li><b>Card</b><span class="state"><span class="dot grey"></span>Planned</span></li>
+            <li><b>Tile</b><span class="state"><span class="dot grey"></span>Planned</span></li>
+          </ul>
+          <p class="links"><a href="src/components/accordion/accordion.html">Open the live preview</a><a href="https://github.com/Estabeed/designer-to-builder/tree/main/src/components/accordion">Read the code</a><a href="https://www.figma.com/community/file/1655994171720567013/figma-livestream-designer-builder">Open the Figma file</a></p>
+        </div>
       </div>
-    </main>
-  </body>
+      <p>The accordion uses the native <code>details</code> and <code>summary</code> elements, so opening, closing, and keyboard use work with no JavaScript. The four planned components already exist in the <a href="https://github.com/Estabeed/estabeed-design-system">Estabeed design system</a>. Here, each one will be built again from a Figma node, with the prompts and the mistakes kept in the open.</p>
+    </div>
+  </details>
+
+  <details class="cd" id="method" open>
+    <summary><span><b>How I work</b><small>Three habits I am practising</small></span></summary>
+    <div class="cdb">
+      <ol class="steps">
+        <li><b>Trace every decision back to Figma</b>Pick a variable such as <code>--component-accordion-background-active</code> and find the matching variable in the Figma file. A token is a named design decision, not a number someone typed.</li>
+        <li><b>Learn what the browser already does</b>The accordion needs no script, because the browser handles opening and keyboard use. I want to know what native HTML gives me before I ask for more code.</li>
+        <li><b>Review the agent's work against the source</b>I write a plan prompt, read the result, and compare it with the Figma node. I look for what matches, what is missing, and what was invented, then ask for the smallest fix.</li>
+      </ol>
+    </div>
+  </details>
+
+  <details class="cd" id="links" open>
+    <summary><span><b>Links</b><small>The design, the code, and the prompts</small></span></summary>
+    <div class="cdb">
+      <ul class="linklist">
+        <li><a href="https://www.figma.com/community/file/1655994171720567013/figma-livestream-designer-builder">The Figma file</a><span>The component, its states, and its variables. The source of truth.</span></li>
+        <li><a href="https://github.com/Estabeed/designer-to-builder">This repository</a><span>Plain HTML and CSS. No framework, no build step.</span></li>
+        <li><a href="https://github.com/Estabeed/designer-to-builder/blob/main/PROMPTS.md">The prompts</a><span>What was asked of the coding agent in each session.</span></li>
+        <li><a href="token-check.html">The token check</a><span>The first page of the series: tokens in light and dark.</span></li>
+        <li><a href="https://estabeed.github.io/estabeed-design-system/demo/">The Estabeed design system</a><span>The tokens and five components this page is built from.</span></li>
+        <li><a href="https://estabeed.design">My portfolio</a><span>Case studies and contact details.</span></li>
+      </ul>
+    </div>
+  </details>
+
+  <footer id="credits">
+    <ul class="bl">
+      <li>This is my copy of Designer to Builder, a livestream series from Figma. The project, the Figma file, the accordion design, and its tokens are theirs. The <a href="https://github.com/riccardoerrafigma/designer-to-builder">original repository</a> is the one to start from.</li>
+      <li>This page, its screenshot, and the Estabeed files in <code>src/estabeed</code> are mine. The Estabeed design system files are MIT licensed. The Estabeed name and the lotus mark are not.</li>
+      <li>My copy of the repository has no licence file of its own.</li>
+    </ul>
+  </footer>
+</main>
+</body>
 </html>
